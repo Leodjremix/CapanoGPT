@@ -5,7 +5,7 @@ const speech = document.querySelector('#speech');
 let sound = false, audioContext, pending = null;
 const label = 'CapanoGPT';
 const nodes = {
-  start: {text:`Ehi! Sono CapanoGPT. 🎓\nBenvenuto nella mia stanza: un po’ laboratorio di IA, un po’ sala aste, un po’ DJ booth.\nTocca il mio pupazzetto o esplora gli oggetti. Intanto: cosa vuoi sapere sulla laurea?`, options:['quando','festa','tesi','robot']},
+  start: {speech:'Ehi! Tocca me per parlare oppure scopri gli oggetti della stanza.',text:`Ehi! Sono CapanoGPT. 🎓\nBenvenuto nella mia stanza: un po’ laboratorio di IA, un po’ sala aste, un po’ DJ booth.\nTocca il mio pupazzetto o esplora gli oggetti. Intanto: cosa vuoi sapere sulla laurea?`, options:['quando','festa','tesi','robot']},
   quando: {question:'📅 Quando e dove?',text:`Segna la prossima missione! 🎓\n📅 ${config.data || 'Data da definire'}${config.ora ? ' · ore '+config.ora : ''}\n📍 ${config.luogo || 'Luogo della proclamazione da definire'}${config.indirizzo ? '\n'+config.indirizzo : ''}\nIl giorno preciso arriverà qui. L’emozione è già confermata.`, speech:'Sto calcolando i giorni alla libertà…',options:['festa','dress','start']},
   festa: {question:'🥂 E la festa?',text:config.festa ? `${config.festa}\nPorta la voglia di festeggiare. Al resto penseremo noi!` : 'La missione è semplice: festeggiare insieme! 🥂\nLuogo e orario della festa sono ancora da definire. Troverai qui tutti i dettagli appena pronti.\nIl buffet è una priorità di ricerca.',speech:'Il modello converge verso il buffet.',options:['presenza','cibo','dress','start']},
   tesi: {question:'🧠 Spiegami la tesi',text:'Scegli il livello di difficoltà. Prometto di non aprire le slide. Forse.',speech:'Finalmente qualcuno me lo chiede!',options:['semplice','tecnica','nonna','start']},
@@ -64,3 +64,4 @@ nodes.dj.speech='🎧 Adesso il codice può aspettare. Mani in alto!';
 nodes.lautaro.speech='⚫🔵 Cambio maglia. Forza Inter!';
 nodes.lautaro.text='Il Toro chiama, Capano risponde! ⚫🔵\nCompleto da laurea archiviato: si entra in campo con la maglia nerazzurra.';
 function addInfoLinks(id){const entries=id==='quando'?[[config.mapsSeduta,'📍 Apri Maps per la seduta']]:id==='festa'?[[config.mapsFesta,'📍 Maps: festa'],[config.mapsDopoFesta,'📍 Maps: dopo festa']]:[];for(const [url,title] of entries){try{const u=new URL(url);if(!['https:','http:'].includes(u.protocol))continue;const el=addMessage(''),a=document.createElement('a');a.textContent=title;a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';el.append(a);}catch{}}}
+window.capanoOpenInvite=()=>{if(pending){clearTimeout(pending);pending=null;}select('quando');};

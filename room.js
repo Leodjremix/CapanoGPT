@@ -2,7 +2,7 @@
 (() => {
 const host=document.querySelector('#room'), loading=document.querySelector('#loading');
 if(!window.THREE){loading.textContent='La scena 3D non è disponibile. Puoi usare tutti i pulsanti qui sotto per esplorare e parlare con CapanoGPT.';return;}
-const T=THREE, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T=THREE, mobile=()=>window.innerWidth<=900, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let renderer;
 try{renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});}catch{loading.textContent='Questo browser non supporta la scena 3D. La chat e i pulsanti rimangono disponibili.';return;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;host.append(renderer.domElement);loading.remove();
@@ -65,6 +65,9 @@ for(const x of [-1.03,1.03]){box(.35,.52,.33,'#202a3e',x,1.48,-.17,dj);for(const
 panel(1.25,.27,words('DJ CAPANO','','#2a344b','#dfcbff',1.25/.27),0,.73,.49,dj);target(dj,'dj');
 // Dischi appesi e pannelli acustici.
 for(let i=0;i<3;i++){box(.32,.9,.09,'#323b54',-1.6+i*.4,2.48,-2.64);for(let j=0;j<5;j++)box(.035,.84,.025,'#59617a',-1.72+i*.4+j*.06,2.48,-2.58);}
+// Dettagli domestici: pianta, lampada e piccoli punti luce.
+cylinder(.26,.2,.43,'#c3977c',3.3,.24,-2.05);for(let i=0;i<6;i++){const leaf=sphere(.22,i%2?'#729a82':'#89ac88',3.3+Math.sin(i*1.1)*.19,.67+i*.085,-2.05+Math.cos(i)*.12,room,.5,1.8,.4);leaf.rotation.z=Math.sin(i)*.5;}
+const lampBase=cylinder(.2,.22,.07,'#d7c6a5',-1.08,1.3,-1.85);cylinder(.025,.025,.5,'#aa9c84',-1.08,1.56,-1.85);const shade=cylinder(.13,.25,.25,'#efdcb8',-1.08,1.86,-1.85);const deskLight=new T.PointLight(0xffdb9c,2,3);deskLight.position.set(-1.08,1.85,-1.6);room.add(deskLight);
 // Mascotte morbida ispirata alle reference: occhiali grandi, capelli corti biondi, barba biondo scuro.
 const avatar=new T.Group();avatar.position.set(-2.15,.06,1.3);avatar.rotation.y=.18;avatar.scale.setScalar(1.05);room.add(avatar);
 const outfit=new T.Group();avatar.add(outfit);
@@ -134,7 +137,7 @@ let drinkingSince=null,beerHeld=false;var beerReady=true;
 const football=sphere(.22,'#ece8d9',-.8,.25,1.68);for(let i=0;i<5;i++){const dot=sphere(.063,'#2b3343',-.8+Math.sin(i*1.4)*.16,.27+Math.cos(i*1.4)*.14,1.81);dot.scale.z=.35;}
 for(let i=0;i<4;i++)box(.14,.4+ i%2*.13,.24,['#a0b89b','#b38b9c','#cdb78c','#829cbb'][i],1.2+i*.16,1.45,-2.04);
 // Navigazione con A* su griglia: il personaggio evita scrivania, console e pareti.
-let yaw=0,targetYaw=0,drag=null,waveUntil=0,djOn=false,hover=null,path=[],arrival=null;
+let cameraPan=-2,targetPan=-2;let yaw=0,targetYaw=0,drag=null,waveUntil=0,djOn=false,hover=null,path=[],arrival=null;
 const step=.24, minX=-3.3,minZ=-2.2,maxX=3.35,maxZ=2.28;
 const blocked=(x,z)=> x<minX||x>maxX||z<minZ||z>maxZ||((x+3.05)**2+(z-1.92)**2<.24)||(x> -1.28&&x<2.55&&z< -1.02)||(x>.82&&x<3.48&&z> .02&&z<1.6);
 function grid(p){return {x:Math.round((p.x-minX)/step),z:Math.round((p.z-minZ)/step)};}
@@ -151,15 +154,15 @@ const ray=new T.Raycaster(),pointer=new T.Vector2();
 function setRay(e){const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);}
 function shown(object){for(let p=object;p;p=p.parent){if(!p.visible)return false;if(p===scene)return true;}return false;}
 function hit(e){setRay(e);return ray.intersectObjects([...interactive,avatar],true).find(h=>shown(h.object)&&h.object.userData.objectId)?.object;}
-renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:targetYaw,moved:false};});
-renderer.domElement.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>7||Math.abs(dy)>15)drag.moved=true;if(Math.abs(dx)>Math.abs(dy))targetYaw=Math.max(-.55,Math.min(.55,drag.yaw+dx*.004));}else{hover=hit(e);renderer.domElement.style.cursor=hover?'pointer':'grab';}});
+renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:targetYaw,pan:targetPan,moved:false};});
+renderer.domElement.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>7||Math.abs(dy)>15)drag.moved=true;if(Math.abs(dx)>Math.abs(dy)){if(mobile())targetPan=Math.max(-2.2,Math.min(2.4,drag.pan-dx*.009));else targetYaw=Math.max(-.55,Math.min(.55,drag.yaw+dx*.004));}}else{hover=hit(e);renderer.domElement.style.cursor=hover?'pointer':'grab';}});
 renderer.domElement.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const object=hit(e);if(object){window.capanoInteract(object.userData.objectId);}else{setRay(e);const ground=ray.intersectObject(floor)[0];if(ground){const local=room.worldToLocal(ground.point.clone());setOutfit('graduate');window.dispatchEvent(new CustomEvent('capano-stop-dj'));moveTo(local.x,local.z);}}}drag=null;});
 renderer.domElement.addEventListener('pointerleave',()=>{drag=null;hover=null;});renderer.domElement.addEventListener('pointercancel',()=>drag=null);
 function walk(dir){const d={up:[0,-.65],down:[0,.65],left:[-.65,0],right:[.65,0]}[dir];if(!d)return;setOutfit('graduate');window.dispatchEvent(new CustomEvent('capano-stop-dj'));moveTo(avatar.position.x+d[0],avatar.position.z+d[1]);}
-window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||false)return;const dir={w:'up',W:'up',ArrowUp:'up',s:'down',S:'down',ArrowDown:'down',a:'left',A:'left',ArrowLeft:'left',d:'right',D:'right',ArrowRight:'right'}[e.key];if(dir){e.preventDefault();walk(dir);}});document.querySelectorAll('[data-walk]').forEach(b=>b.addEventListener('click',()=>walk(b.dataset.walk)));
+window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||document.querySelector('.chat-panel.open,.object-nav.open'))return;const dir={w:'up',W:'up',ArrowUp:'up',s:'down',S:'down',ArrowDown:'down',a:'left',A:'left',ArrowLeft:'left',d:'right',D:'right',ArrowRight:'right'}[e.key];if(dir){e.preventDefault();walk(dir);}});document.querySelectorAll('[data-walk]').forEach(b=>b.addEventListener('click',()=>walk(b.dataset.walk)));
 // Anche il click sulla sedia attiva la programmazione.
 chair.traverse(m=>{if(m.isMesh){m.userData.objectId='pc';interactive.push(m);}});
-function action(id){if(id!=='beer'){drinkingSince=null;beerHeld=false;beer.position.copy(beerHome);beer.rotation.set(0,0,0);}
+function action(id){const focus={avatar:-2,lautaro:.95,dj:1.75,pc:.15,vr:-.4,fanta:avatar.position.x*.7,beer:-1.8};if(mobile())targetPan=focus[id]??targetPan;if(id!=='beer'){drinkingSince=null;beerHeld=false;beer.position.copy(beerHome);beer.rotation.set(0,0,0);}
  if(id==='beer'){setOutfit('beer');beer.position.copy(beerHome);beer.rotation.set(0,0,0);drinkingSince=null;beerHeld=false;moveTo(-2.8,1.16,()=>{avatar.rotation.y=.15;beerHeld=true;drinkingSince=performance.now();});}
 if(id==='avatar'){setOutfit('graduate');moveTo(-2.15,1.3,()=>{avatar.rotation.y=.2;waveUntil=performance.now()+2200;});}
  if(id==='lautaro'){setOutfit('inter');moveTo(-1.85,.9,()=>{avatar.rotation.y=.15;waveUntil=performance.now()+1800;});}
@@ -169,12 +172,14 @@ if(id==='avatar'){setOutfit('graduate');moveTo(-2.15,1.3,()=>{avatar.rotation.y=
  if(id==='vr'){vr.rotation.y+=Math.PI/8;waveUntil=performance.now()+1500;}}
 window.addEventListener('capano-object',e=>action(e.detail));window.addEventListener('capano-wave',()=>{if(mode==='graduate'||mode==='inter')waveUntil=performance.now()+1500;});window.addEventListener('capano-dj',e=>djOn=e.detail);
 window.addEventListener('capano-stop-dj',()=>djOn=false);
-document.querySelector('#camera').addEventListener('click',()=>targetYaw=targetYaw>.1?-.3:.3);document.querySelector('#view-reset').addEventListener('click',()=>targetYaw=0);
-function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;const narrow=w<650;camera.fov=narrow?40:36;camera.position.set(narrow?8.7:8,7.1,narrow?12.5:11.2);camera.lookAt(-.15,1.4,0);const distance=Math.max(1,1.05/camera.aspect);camera.position.sub(new T.Vector3(-.15,1.4,0)).multiplyScalar(distance).add(new T.Vector3(-.15,1.4,0));camera.updateProjectionMatrix();}
+document.querySelector('#camera').addEventListener('click',()=>targetYaw=targetYaw>.1?-.3:.3);document.querySelector('#view-reset').addEventListener('click',()=>{targetYaw=0;targetPan=-2;});
+function updateCamera(){if(mobile()){camera.fov=52;camera.position.set(cameraPan+.75,3.8,7.15);camera.lookAt(cameraPan,1.35,-.65);}else{camera.fov=43;camera.position.set(7.5,6.6,10.7);camera.lookAt(0,1.15,0);}camera.updateProjectionMatrix();}
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;updateCamera();}
+
 new ResizeObserver(resize).observe(host);resize();
 let last=0;
-renderer.setAnimationLoop(time=>{if(document.hidden){last=time;return;}if(time-last<32)return;const dt=Math.min((time-last)/1000,.065);last=time;yaw+=(targetYaw-yaw)*.09;room.rotation.y=yaw;
- const moving=path.length>0;
+renderer.setAnimationLoop(time=>{if(document.hidden){last=time;return;}if(time-last<32)return;const dt=Math.min((time-last)/1000,.065);last=time;yaw+=(targetYaw-yaw)*.09;room.rotation.y=mobile()?0:yaw;cameraPan+=(targetPan-cameraPan)*.07;updateCamera();
+ const moving=path.length>0;if(mobile()&&moving)targetPan=Math.max(-2.2,Math.min(2.4,avatar.position.x-.12));
  if(moving){const dest=path[0],dx=dest.x-avatar.position.x,dz=dest.z-avatar.position.z,dist=Math.hypot(dx,dz);const speed=2.2*dt;if(dist<=speed){avatar.position.x=dest.x;avatar.position.z=dest.z;path.shift();if(!path.length&&arrival){const cb=arrival;arrival=null;cb();}}else{avatar.position.x+=dx/dist*speed;avatar.position.z+=dz/dist*speed;avatar.rotation.y=Math.atan2(dx,dz);}avatar.position.y=.06+(reduced?0:Math.abs(Math.sin(time*.014))*.025);}
  const seated=mode==='coding'&&!moving&&avatar.position.z<-.4;
  legs.forEach((l,i)=>{l.limb.rotation.x=seated?-Math.PI/2:(moving&&!reduced?Math.sin(time*.014+i*Math.PI)*.42:0);l.lower.rotation.x=seated?Math.PI/2:0;});
@@ -188,6 +193,8 @@ renderer.setAnimationLoop(time=>{if(document.hidden){last=time;return;}if(time-l
  if(!moving&&!seated)avatar.position.y=.06+(reduced?0:Math.sin(time*.002)*.012);
  if(!reduced){head.rotation.y=Math.sin(time*.0008)*.035;if(djOn){avatar.rotation.z=moving?0:Math.sin(time*.009)*.018;records.forEach(d=>d.rotation.y=time*.003);purple.intensity=18+Math.sin(time*.008)*9;cyan.intensity=11+Math.cos(time*.008)*5;}else{avatar.rotation.z=0;purple.intensity=15;}}
  if(mode==='beer'&&beerHeld&&drinkingSince!==null){const elapsed=(time-drinkingSince)/1000;let lift=elapsed<.8?elapsed/.8:elapsed<2.8?1:elapsed<3.6?1-(elapsed-2.8)/.8:0;lift=Math.max(0,Math.min(1,lift));const hand=new T.Vector3(.48,1.05,.22),sip=new T.Vector3(.5,1.77,.5);const local=hand.lerp(sip,lift);avatar.updateMatrixWorld();beer.position.copy(room.worldToLocal(avatar.localToWorld(local)));beer.rotation.z=lift*1.3;rightArm.rotation.x=-lift*1.8;rightArm.rotation.z=lift*.3;if(elapsed>4.2){beerHeld=false;beer.position.copy(beerHome);beer.rotation.set(0,0,0);document.querySelector('#speech').textContent='Ahhh. Ora possiamo discutere anche la tesi. 🍺';}}
+ const markerPositions={avatar:new T.Vector3(avatar.position.x+.15,3.13,avatar.position.z),pc:new T.Vector3(.35,2.52,-1.7),lautaro:new T.Vector3(2.65,3.6,-2.5),fanta:new T.Vector3(-2.9,2.23,-2.2),dj:new T.Vector3(2.1,1.7,1.1),beer:new T.Vector3(-3.05,1.45,1.92)};
+ room.updateMatrixWorld();camera.updateMatrixWorld();for(const el of document.querySelectorAll('[data-hotspot]')){const v=room.localToWorld(markerPositions[el.dataset.hotspot]).project(camera);const x=(v.x*.5+.5)*host.clientWidth,y=(-v.y*.5+.5)*host.clientHeight;el.hidden=v.z>1||v.z< -1||x<45||x>host.clientWidth-45||y<205||y>host.clientHeight-(mobile()?260:160);el.style.left=x+'px';el.style.top=y+'px';}
  renderer.render(scene,camera);});
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();const p=document.createElement('p');p.id='loading';p.textContent='Scena 3D sospesa. Ricarica la pagina o continua con i pulsanti.';host.append(p);});
 })();
