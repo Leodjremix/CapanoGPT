@@ -18,14 +18,14 @@ window.CAPANO_DIALOGHI = {
     dj: 'Vado alla console',
     fanta: 'Controllo la formazione',
     lautaro: 'Indosso la maglia Inter',
-    beer: 'Vado a prendere la Peroni',
+    beer: 'Vado a prendere la Peroni da Franco',
     vr: 'Accendo il visore',
   },
   domande: {
     start: {
       pulsante: '↺ Altre domande',
       risposta: `Ehi! Sono {{nomeBot}}. 🎓
-Benvenuto nella mia stanza: un po’ laboratorio di IA, un po’ sala aste, un po’ DJ booth.
+Benvenuto nel mio mondo: un pò di tutto ma sta a te scoprire cosa nascondo.
 Tocca il mio pupazzetto o esplora gli oggetti. Cosa vuoi sapere sulla laurea?`,
       fumetto: 'Ehi! Tocca me per parlare oppure scopri gli oggetti della stanza.',
       scelte: ['quando', 'festa', 'tesi', 'robot'],
@@ -180,7 +180,7 @@ Scegli un’altra attività per fermarlo.`,
       coriandoli: true,
     },
     beer: {
-      pulsante: '🍺 Pausa Peroni?',
+      pulsante: '🍺 Pausa Peroni? Chiama Franco',
       risposta: 'Una pausa tecnica è parte del metodo scientifico. Arrivo, la prendo e facciamo un brindisi alla laurea! 🍺',
       fumetto: 'Aspetta: vado a prendere la Peroni.',
       scelte: ['festa', 'presenza', 'start'],
