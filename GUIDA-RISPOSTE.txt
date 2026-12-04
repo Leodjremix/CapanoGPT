@@ -1,0 +1,111 @@
+CAPANOGPT — COME MODIFICARE LE RISPOSTE
+
+1. QUALI FILE MODIFICARE
+
+config.js   = nome, data, orari, luoghi, Maps, festa, tesi, menu, dress code, RSVP.
+risposte.js = domande, risposte, fumetti, bottoni successivi e battute della stanza.
+
+Non serve modificare app.js o room.js per cambiare le risposte.
+Dopo una modifica, salva e ricarica l'anteprima. Su GitHub salva con Commit changes.
+
+2. COME SI LEGGE UNA DOMANDA
+
+quando: {
+  pulsante: 'Quando si festeggia?',
+  risposta: `Mi laureo il {{data}} alle {{ora}}.
+Ci vediamo a {{luogo}}!`,
+  fumetto: 'Ti aspetto!',
+  scelte: ['festa', 'presenza', 'start'],
+},
+
+quando è l'ID: il nome interno usato per collegare le domande.
+pulsante è il testo che compare sul bottone e come domanda dell'invitato.
+risposta è il messaggio lungo nella chat.
+fumetto è la frase breve nella stanza. Se lo ometti, usa fumettoDefault.
+scelte contiene gli ID dei pulsanti che compariranno dopo la risposta, nell'ordine scelto.
+
+I testi tra backtick (`) possono andare a capo e contenere apostrofi.
+Mantieni virgole, parentesi e delimitatori. Evita backtick all'interno di un testo.
+Il contenuto è testo semplice: non inserire HTML.
+
+3. COME AGGIUNGERE UNA DOMANDA
+
+Dentro domande, aggiungi per esempio:
+
+regalo: {
+  pulsante: 'Regalo consigliato?',
+  risposta: 'La tua presenza! Ma una GPU non la rifiuto.',
+  fumetto: 'Priorità: esserci insieme.',
+  scelte: ['presenza', 'start'],
+},
+
+Poi aggiungi 'regalo' alle scelte di start:
+scelte: ['quando', 'festa', 'tesi', 'regalo', 'robot'],
+
+La domanda comparirà automaticamente. Per rimuoverla dal percorso basta toglierne l'ID dalle scelte.
+Puoi aggiungere quanti dialoghi vuoi. Gli ID indicati nelle scelte devono esistere in domande.
+
+4. SEGNAPOSTO AUTOMATICI
+
+I segnaposto prendono i valori da config.js. Esempi:
+{{nome}} {{data}} {{ora}} {{luogo}} {{indirizzo}} {{mapsSeduta}}
+{{festa}} {{oraFesta}} {{indirizzoFesta}} {{mapsFesta}}
+{{dopoFesta}} {{oraDopoFesta}} {{mapsDopoFesta}}
+{{tesi}} {{dressCode}} {{menu}} {{rsvpUrl}}
+
+In più:
+{{nomeBot}} = nome indicato nelle impostazioni di risposte.js.
+{{indicazioniConferma}} = istruzioni automatiche secondo la presenza di rsvpUrl.
+
+Puoi anche scrivere un testo fisso al posto di un segnaposto. Non cancellare i campi usati in config.js.
+I dati pratici vuoti hanno testi di cortesia come Data da definire.
+
+5. LINK
+
+Per inserire un link cliccabile in una risposta:
+
+link: [
+  { etichetta: 'Apri Maps', url: '{{mapsSeduta}}' },
+  { etichetta: 'Altro sito', url: 'https://esempio.it' },
+],
+
+I link vuoti o non validi non vengono mostrati. Sono ammessi solo HTTP e HTTPS.
+
+6. ANIMAZIONI E CORIANDOLI
+
+azione: 'dj',
+coriandoli: true,
+
+azione richiama una delle attività già presenti:
+avatar = saluto / laureato
+pc = programmazione
+vr = visore
+lautaro = maglia Inter
+fanta = telefono
+ dj = console
+beer = Peroni
+
+Puoi collegare una nuova domanda a un'attività esistente con azione.
+Lascia le associazioni già presenti se vuoi mantenere gli effetti degli oggetti.
+Non eliminare o rinominare gli ID start, quando, avatar, pc, vr, lautaro, fanta, dj e beer.
+Puoi cambiare liberamente i loro testi e scelte.
+
+7. IMPOSTAZIONI DELLA CHAT
+
+In impostazioni puoi modificare:
+nomeBot = firma dei messaggi.
+tempoRispostaMs = attesa prima della risposta: 0 per risposta immediata, massimo 3000.
+titoloScelte = titolo sopra i bottoni.
+testoAttesa = testo durante l'attesa.
+fumettoDefault = frase usata se una domanda non ha il proprio fumetto.
+
+In frasiStanza trovi anche la battuta dopo la Peroni e le frasi delle attività.
+
+8. PUBBLICAZIONE
+
+Carica tutti i file dello ZIP di aggiornamento nella radice del repository.
+Il nuovo risposte.js deve stare accanto a index.html e config.js.
+L'aggiornamento non contiene config.js: conserva così le informazioni che hai già inserito.
+Non occorrono servizi esterni o un vero LLM.
+
+Nel dialogo fanta puoi cambiare anche cartellino.titolo e cartellino.testo: sono il punteggio sul telefono e il piccolo cartello 3D del fantacalcio.
