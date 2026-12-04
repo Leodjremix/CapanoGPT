@@ -1,0 +1,58 @@
+IRON + COCAPANO — AGGIUNTA SENZA SOVRASCRIVERE I FILE ESISTENTI
+
+Questo pacchetto contiene solo file nuovi:
+index-iron.html
+room-iron.js
+room-extras.js
+room-extras.css
+extra-config.js
+LEGGIMI-IRON.txt
+
+COME PUBBLICARE
+
+1. Estrai questo ZIP.
+2. Apri il repository GitHub CapanoGPT.
+3. Add file > Upload files: carica i sei file nella stessa cartella di index.html.
+4. Commit changes e attendi la pubblicazione.
+5. Apri https://leodjremix.github.io/CapanoGPT/index-iron.html
+
+Il link principale /CapanoGPT/ rimane sulla versione precedente.
+Non devi sostituire index.html, room.js, config.js o risposte.js.
+La nuova pagina usa i TUOI config.js e risposte.js già presenti nel repository.
+Non sostituire i tuoi dati con i file di vecchi ZIP.
+
+COME USARE I NUOVI SEGRETI
+
+Iron parte nascosto. Vai in Impostazioni > Iron nella stanza e attivalo.
+La scelta viene ricordata in questo browser. Puoi disattivarlo quando vuoi.
+Iron cammina autonomamente evitando i mobili e il personaggio.
+Tocca Iron oppure Attività > Fai le coccole a Iron.
+Capano si avvicina, ma rimane a distanza e ritira la mano: ha paura, Iron scodinzola!
+Il quinto segreto si conta alla prima interazione, non solo attivando l'opzione.
+
+Il frigo COCAPANO è sempre presente, sulla destra della stanza.
+Toccalo oppure usa Attività > Apri il frigo COCAPANO.
+Lo sportello si apre e si chiude con un altro tocco. È il sesto segreto.
+I quattro segreti precedenti restano, per un totale di sei nella nuova pagina.
+
+PERSONALIZZAZIONE
+
+Solo i NUOVI testi sono in extra-config.js.
+Puoi modificare nome di Iron, frasi delle coccole e risposte del frigorifero.
+attivoAllInizio imposta il valore iniziale quando non esiste una preferenza salvata.
+Le impostazioni già scelte dal visitatore hanno precedenza.
+I tuoi file config.js e risposte.js non sono modificati dall'estensione.
+
+COMPATIBILITÀ
+
+La nuova pagina usa gli stessi app.js, interface.js, style.css, risposte.js,
+config.js e three.min.js dell'ultima versione configurabile di CapanoGPT.
+Non serve database, account aggiuntivo o servizio esterno.
+Le animazioni rispettano le preferenze di movimento ridotto; il cane può comunque spostarsi.
+Le foto originali di Iron non sono incluse nel sito: servono soltanto come riferimento.
+
+COPIA COMPLETA
+
+Il pacchetto completo CapanoGPT-Iron-Cocapano-completo.zip contiene anche una copia
+esatta dei config personalizzati ricevuti. Per aggiornare il sito esistente usa
+preferibilmente questo piccolo pacchetto aggiuntivo, che non contiene config.
