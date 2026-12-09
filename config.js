@@ -4,14 +4,14 @@
 window.INVITO = {
   nome: 'LeoDjRemix',
   data: '14 Dicembre 2026', // Esempio: '18 luglio 2027'
-  ora: 'Da Definire', // Orario della seduta: esempio '10:30'
-  luogo: 'Aula Magna Attilio Alto', // Università, sede, aula
+  ora: '10:30', // Orario della seduta: esempio '10:30'
+  luogo: 'Sala Consiglio del Dipartimento di Ingegneria Elettrica e dell''Informazione DEI', // Università, sede, aula
   indirizzo: '',
-  mapsSeduta: 'https://maps.apple.com/place?place-id=IAF3FEC0D427C0E88&_provider=9902', // Incolla qui il link condiviso di Google Maps.
-  festa: 'Da Definire', // Nome/descrizione del posto dove si prosegue
-  oraFesta: '',
-  indirizzoFesta: '',
-  mapsFesta: '',
+  mapsSeduta: 'https://share.google/eShGPwZ5iwY9xgXyr', // Incolla qui il link condiviso di Google Maps.
+  festa: '14 Dicembre 2026', // Nome/descrizione del posto dove si prosegue
+  oraFesta: '20:30',
+  indirizzoFesta: '44 Gatti Bistrot,  Via Giovanni Amendola, 112, 70126 Bari BA',
+  mapsFesta: 'https://share.google/Sqp8zTXdB3UqQ6H0v',
   dopoFesta: '', // Eventuale seconda tappa / dopocena
   oraDopoFesta: '',
   mapsDopoFesta: '',
